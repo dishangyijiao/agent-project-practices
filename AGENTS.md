@@ -4,12 +4,12 @@
 
 ## 1. 仓库定位
 
-面向 **人 + AI 编码 Agent（兼容国内外主流 CLI）** 的软件工程实战最佳实践技能包：
+面向 **人 + AI 编码 Agent（`doubao`、`kimi`、`qwen`、`trae`、`claude`、`codex`、`agy`、`cursor`）** 的软件工程实战最佳实践技能包：
 
 - `skills/project-architecture-harness/`：项目架构分层、零厂商锁定、100% Design Token、双轨隔离与防熵增机械护栏。
-- `skills/tdd-and-redteam-verification/`：TDD 与超越 100% 覆盖率假象的四层红队验真体系 + 跨国内外 CLI 本地只读 Diff 评审脚本。
+- `skills/tdd-and-redteam-verification/`：TDD 与超越 100% 覆盖率假象的四层红队验真体系 + 跨 CLI（`doubao`、`kimi`、`qwen`、`codex`、`claude`）本地只读 Diff 评审脚本。
 - `skills/release-and-quota-shields/`：Staging/Production 受控双环境发布、非技术角色草稿物理表隔离投喂、可观测性与零账单防盗刷护盾。
-- `install.sh`：将 `skills/*` 安装或软链至 `~/.agents/skills/`，并自动同步软链至本机已安装的国内外主流 CLI（`claude`、`codex`、`agy`/`gemini`、`cursor`、`doubao`、`kimi`、`qwen`、`trae`）。
+- `install.sh`：将 `skills/*` 安装或软链至 `~/.agents/skills/`，并自动同步软链至本机已安装的 CLI（`claude`、`codex`、`agy`/`gemini`、`cursor`、`doubao`、`kimi`、`qwen`、`trae`）。
 
 ## 2. 铁律与红线
 

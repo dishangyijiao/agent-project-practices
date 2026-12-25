@@ -68,3 +68,14 @@ test("architecture guard: modules stay cohesive within line limits", () => {
     }
   }
 });
+
+test("architecture guard: anti-reward-hacking (ban type/coverage/test suppression directives)", () => {
+  const suppressionRe = /@ts-ignore|@ts-expect-error|c8\s+ignore|v8\s+ignore|node:coverage\s+disable|\btest\.skip\s*\(|\bskip\s*:\s*true\b/;
+  for (const dir of ["shared", "frontend", "backend", "tests"]) {
+    for (const file of walkFiles(path.join(ROOT, dir), [".js", ".mjs", ".ts", ".tsx"])) {
+      if (path.basename(file) === "architecture-guards.test.mjs") continue;
+      const src = fs.readFileSync(file, "utf8");
+      assert.doesNotMatch(src, suppressionRe, `Suppression directive forbidden in ${path.relative(ROOT, file)}`);
+    }
+  }
+});

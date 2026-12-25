@@ -21,7 +21,7 @@ description: 软件项目开局架构设计与存量项目重构护栏。当需�
 ### 2.1 单一真源 `AGENTS.md`（`<= 200` 行）+ 命名陷阱表
 
 - 仓库根目录只维护一份 `AGENTS.md` 作为全 CLI 唯一真源；为兼容只读 `CLAUDE.md` 的旧工具，根目录 `CLAUDE.md` 仅写一行 `@AGENTS.md`（或由 CI 禁建双份正文）。
-- `AGENTS.md` 硬上限 **`<= 200` 行**，只放：项目定位与文档路由表、协作轨道、目录边界表、安全/覆盖率红线、常用门禁命令，以及 **命名与业务陷阱表（Naming Traps）**。
+- `AGENTS.md` 硬上限 **`<= 200` 行**，只放：项目定位与文档路由表（为长参考文档标注预估 Token 体量，引导 Agent 按标题 `rg` 检索而非整篇吞入）、协作轨道、目录边界表、安全/覆盖率红线、常用门禁命令，以及 **命名与业务陷阱表（Naming Traps）**。
 - 可直接基于 [AGENTS.md 模板](templates/AGENTS.md.tmpl) 与 [中文文案规范模板](templates/writing-style.md.tmpl) 裁剪落地。
 
 ### 2.2 单向无环依赖（DAG）与零厂商锁定分层
@@ -32,7 +32,7 @@ description: 软件项目开局架构设计与存量项目重构护栏。当需�
   - `backend/routes/`：薄 HTTP 路由编排（鉴权、同源校验、`Cache-Control: private, no-store`），**严禁写裸 SQL / ORM 查询或重业务逻辑**。
   - `backend/domains/`：纵向业务域服务，通过依赖注入接收 `db`、`storage`、`now` 时钟，**100% 可离线单测**。
   - `backend/adapters/` & `entrypoints/`：屏蔽具体数据库、对象存储、边缘缓存与云运行时差异（运行时入口文件硬上限 `< 200` 行）。
-- 详细分层细则与高频陷阱示例见 [分层与内聚细则](references/layering-and-cohesion.md)。
+- 详细分层细则与高频陷阱示例见 [分层与内聚细则](references/layering-and-cohesion.md)（约 `1,200 tokens`）。
 
 ### 2.3 UI 100% Design Token 硬门禁
 
@@ -46,7 +46,7 @@ description: 软件项目开局架构设计与存量项目重构护栏。当需�
 ### 2.5 双轨隔离与仓内零过程文件
 
 - 区分快速探索与严肃主干、区分确定性代码与概率性 Prompt 调优；仓库内不留一次性计划文档、临时诊断 workflow 或废弃迁移脚本。
-- 详细分支与清理规程见 [双轨协作与工作区卫生](references/dual-track-and-hygiene.md)。
+- 详细分支与清理规程见 [双轨协作与工作区卫生](references/dual-track-and-hygiene.md)（约 `1,300 tokens`）。
 
 ### 2.6 把规则写进自动化架构守卫测试
 
@@ -54,4 +54,5 @@ description: 软件项目开局架构设计与存量项目重构护栏。当需�
   1. `AGENTS.md` 行数 `<= 200` 且无双份冲突规则文件；
   2. `shared`、`frontend`、`backend` import 方向无环且无越界依赖；
   3. 前端源码零裸 Hex 色值与死链；
-  4. 全仓业务源码单文件行数未越过硬上限。
+  4. 全仓业务源码单文件行数未越过硬上限；
+  5. **防削弱契约守卫（Anti-Reward-Hacking）**：全仓零 `@ts-ignore`、`@ts-expect-error`、`c8 ignore`、`v8 ignore`、`node:coverage disable`、`test.skip` 与 `{ skip: true }`。

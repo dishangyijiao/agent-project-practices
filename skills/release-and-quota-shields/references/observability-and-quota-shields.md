@@ -49,3 +49,18 @@
 
 1. 在配置中关闭默认无防护后门域名（`workers_dev = false`；若预发环境仍需使用或需保护，可为预发环境挂载免费的 **Cloudflare Zero Trust Access 邮箱白名单**）；
 2. 开启域名后台免费的 **Bot Fight Mode** + **单 IP 速率限制规则** + 登录路径 **Managed Challenge**，将恶意流量直接拦截在 CDN 边缘（不进 Worker、不扣配额）。
+
+---
+
+## 3. 显式列出「外部环境公理（External Axioms）」与已知边界
+
+借鉴高保障系统的威胁建模原则：**任何未经代码直接证明、依赖外部运行环境配置才能成立的假设，都是一条「公理（Axiom）」；一旦某条公理在云后台被误改，代码层的保证就会整体失效**。
+
+在项目的运维文档与巡检脚本中显式登记并核验以下公理：
+
+| 公理编号 | 依赖的外部前提 | 一旦失效的后果 | 机械核验方式 |
+| --- | --- | --- | --- |
+| `AXIOM-01` | 对象存储公网托管域名（如 `r2.dev`）处于 `enabled: false` 且无裸绑自定义公网桶域名 | 外部可绕过网关登录态直接无限刷对象存储读取额度 | 调云 API 断言 `managed.enabled === false && custom.domains.length === 0` |
+| `AXIOM-02` | 对象存储生命周期规则 `abort-stale-multipart` 已启用（`maxAge <= 86400s`） | 中断的分片上传碎片长期滞留吃满免费存储配额 | 调云 API 断言规则 `enabled === true` 且实时 `uploadCount === 0` |
+| `AXIOM-03` | 计算层处于具备硬上限的计划（如 `Workers Free` 10 万次/天）或已挂载边缘 WAF 速率限制 | 分布式洪水穿透至下游按量计费存储 | 核对账单计划类型或线上实测边缘缓存头 `cf-cache-status: HIT` |
+| `AXIOM-04` | 应用入口仅运行在可信 CDN 边缘之后（由边缘覆写注入真实 `CF-Connecting-IP`） | 若直连源站且未剥离客户端伪造头，IP 限流可被伪造绕过 | 源站防火墙仅放行 CDN 回源网段，应用层绝不读取 `X-Forwarded-For` |
