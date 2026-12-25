@@ -8,13 +8,14 @@
 
 ---
 
-## 包含的 3 个核心技能
+## 包含的 4 个核心技能
 
 | 技能目录 | 触发时机 | 解决的核心工程问题 |
 | --- | --- | --- |
-| [`project-architecture-harness`](./skills/project-architecture-harness/SKILL.md) | 从 0 到 1 起新项目、重构存量项目目录、编写 `AGENTS.md` 或架构守卫测试 | 单一真源 `AGENTS.md`（`<= 200` 行）+ 命名陷阱表；零云厂商锁定的单向 DAG 分层；UI 100% Design Token；单文件内聚硬上限（`<= 300` 行）；反削弱契约守卫（禁 `@ts-ignore` / `c8 ignore` / `test.skip`）；双轨隔离与仓内零过程垃圾文件 |
-| [`tdd-and-redteam-verification`](./skills/tdd-and-redteam-verification/SKILL.md) | 开发核心功能、修复隐蔽 Bug、执行 `grill yourself` 自审或推送前交叉评审 | 突破「100% 行覆盖率全绿但线上翻车」的同作者 Mock 盲区：强制配套 **① 真实样本黄金语料回放 + 纯逻辑 `requires/ensures` 随机属性测试、② 底层 DB/存储调用计数探针（Spy）、③ 冻结虚拟时钟 + 有界内存 + 伪造头/受害者隔离/CAS 乐观锁对抗矩阵、④ 跨 CLI（`doubao` / `kimi` / `qwen` / `codex` / `claude`）异构只读 Diff 评审** |
-| [`release-and-quota-shields`](./skills/release-and-quota-shields/SKILL.md) | 配置 CI/CD 双环境发布、接入 Sentry、给非技术角色提供推内容工具、防护云存储/Serverless 盗刷 | `staging` 自动迁移部署 + 真 HTTP E2E 冒烟、`main` 手动合并 + 手动触发发生产；非技术协作者「零云密钥 CLI + 待上架草稿物理表隔离 + 物理禁删」；边缘缓存剥离 `?query` + `404` 短缓存防穿透、内容寻址单次读取与 `ETag 304`、零写库有界登录限流、外部环境公理巡检与 Sentry 风暴熔断 |
+| [`project-architecture-harness`](./skills/project-architecture-harness/SKILL.md) | 从 0 到 1 起新项目、重构存量老项目、编写 `AGENTS.md`、配置后端安全守卫或多 Agent 并行开发 | 单一真源 `AGENTS.md`（`<= 200` 行）+ 命名陷阱表；零厂商锁定 DAG 分层；跨端 100% Design Token；**新项目全量上限 + 存量老项目 JSON 基线棘轮（只减不增）**；防削弱契约守卫；后端 6 项静态安全守卫（日志 PII、运维默认 `--dry-run`、迁移只追加、契约防漂移、新增接口鉴权单测、有界批处理与重试）；双轨隔离、`git worktree` 并行纪律与 GitHub 留痕卫生 |
+| [`tdd-and-redteam-verification`](./skills/tdd-and-redteam-verification/SKILL.md) | 开发核心功能、修复隐蔽 Bug、执行 `grill yourself` 自审或推送前交叉评审 | 突破「100% 行覆盖率全绿但线上翻车」的同作者 Mock 盲区：强制配套 **① 真实样本黄金语料 + `requires/ensures` 随机属性测试、② 底层 DB/存储调用计数探针（Spy）、③ 虚拟时钟 + 有界内存 + 对抗矩阵、④ 跨 CLI（`doubao` / `kimi` / `qwen` / `codex` / `claude`）异构只读 Diff 评审**；叠加 **防注水测试三件套**（AST 拦截零断言空壳测试、线上事故不变量锚点、高风险模块变异测试）与存量 `diff-100` 覆盖率棘轮 |
+| [`release-and-quota-shields`](./skills/release-and-quota-shields/SKILL.md) | 配置 CI/CD 双环境发布、接入 Sentry、给非技术角色提供推内容工具、防护云存储/Serverless 或私仓 CI 计费 | `staging` 自动迁移部署 + 真 HTTP E2E 冒烟、`main` 手动合并 + 手动触发发生产；**私仓自托管执行机防计费守卫与内网镜像检出公理**；非技术协作者「零云密钥 CLI + 待上架草稿物理表隔离 + 物理禁删」；边缘缓存剥离 `?query` + `404` 短缓存防穿透、内容寻址单次读取与 `ETag 304`、零写库有界登录限流、外部环境公理巡检与 Sentry 风暴熔断 |
+| [`ai-eval-gate`](./skills/ai-eval-gate/SKILL.md) | 在业务系统中开发或调整 Prompt、RAG 检索、Agent 工具调用、AI 路由或配置 AI 评测门禁 | 解决「单测测不出 Prompt 悄悄退化」的难题：**CI 内零费用确定性 Mock 离线评测集 + `baseline.json` 指标回退红灯拦截**（真实模型抽测解耦至手动/定时任务）；拒答越权、`No-Fabrication` 防编造、Schema 契约与 PII 脱敏 5 维评测；多厂商子进程凭据白名单隔离（500 轮随机属性测试）；防御性 Token 计费契约与配置解密优雅降级 |
 
 ---
 
@@ -64,6 +65,17 @@ npx skills add dishangyijiao/agent-project-practices
 ```bash
 bash install.sh --project /path/to/your-project
 ```
+
+---
+
+## 安装后 30 秒实测与新老项目裁剪
+
+安装完成后，直接在任意 AI 编码 CLI 中用自然语言触发即可：
+
+- **新项目开局**：「按 `project-architecture-harness` 规范给我初始化一个单仓全栈骨架，配好 `AGENTS.md` 和架构守卫单测。」
+- **存量老项目渐进治理**：「这是存量项目，按 `project-architecture-harness` 的棘轮模式冻结现有历史债务基线，并为新增改动开启 `diff-100` 覆盖率与反压制守卫。」
+- **推送前红队自审**：「用 `tdd-and-redteam-verification` 对刚才的改动执行 `grill yourself`，补齐随机属性不变量测试，再跑 `review-diff.sh`。」
+- **AI 功能防退化**：「用 `ai-eval-gate` 为这个 AI 助手接口配一套零外部调用的离线 Mock 评测门禁和 `baseline.json`。」
 
 ---
 

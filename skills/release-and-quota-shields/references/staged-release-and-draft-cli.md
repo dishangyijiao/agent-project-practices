@@ -17,6 +17,11 @@
 - 禁止配置 `on: push`；必须在工作流首步硬校验 `github.ref == 'refs/heads/main'`，防止误从功能分支手动触发发往生产。
 - 同样先过完整离线门禁，再执行生产库增量迁移、去除 `.map`、部署生产并跑线上健康与 E2E 冒烟检查。
 
+### 私仓自托管执行机防计费与内网镜像检出守卫
+
+1. **私仓 CI 防托管计费守卫**：私有仓库若部署了自托管执行机（`runs-on: [self-hosted, ...]`），必须在 CI 守卫脚本中扫描 `.github/workflows/*.yml`，拦截新增按分钟计费的托管标签（如 `ubuntu-latest` / `macos-latest`），防止随手加一个工作流悄悄刷爆月度免费分钟数。
+2. **内网 Git 镜像拉取 PR Head SHA 公理**：当无外网代理的自托管执行机通过 `url.<mirror>.insteadOf` 改写地址从内网 Git 镜像拉取代码时，镜像仓不包含 GitHub 虚拟合成的 `refs/pull/<PR>/merge` 引用；所有 `actions/checkout` 步骤必须显式指定 `ref: ${{ github.event.pull_request.head.sha || github.sha }}`，并写入外部公理脚本自动校验。
+
 ---
 
 ## 2. 非技术协作者「CLI + Skill + 草稿隔离」架构契约

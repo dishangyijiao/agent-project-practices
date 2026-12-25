@@ -8,13 +8,14 @@ Works out of the box with **Doubao (`doubao`), Kimi (`kimi`), Qwen (`qwen`), Tra
 
 ---
 
-## Included Skills
+## Included Skills (4 Core Skills)
 
 | Skill | When It Triggers | Core Engineering Problems Solved |
 | --- | --- | --- |
-| [`project-architecture-harness`](./skills/project-architecture-harness/SKILL.md) | Bootstrapping a 0-to-1 project, refactoring brownfield layout, or drafting `AGENTS.md` & architecture guards | Single-source `AGENTS.md` (`<= 200` lines) + Naming Traps table; zero-vendor-lock-in acyclic DAG layering; 100% Design Token UI enforcement; file cohesion cap (`<= 300` lines); anti-reward-hacking guard (ban `@ts-ignore` / `c8 ignore` / `test.skip`); dual-track isolation & zero process-file clutter |
-| [`tdd-and-redteam-verification`](./skills/tdd-and-redteam-verification/SKILL.md) | Building core features, fixing subtle bugs, running `grill yourself` self-audits, or pre-push diff reviews | Breaks the same-author synthetic-mock blind spot behind "100% coverage green builds that still fail in production": **(1) Golden Corpus real-sample replay + pure-function `requires/ensures` property-based fuzzing, (2) DB/storage Resource-Call Spy invariants, (3) Deterministic clock + bounded-memory + header-spoofing / victim-isolation / CAS adversarial matrices, (4) Cross-CLI read-only diff review** |
-| [`release-and-quota-shields`](./skills/release-and-quota-shields/SKILL.md) | Wiring staged CI/CD, adding Sentry, building safe authoring CLIs for non-engineers, or hardening serverless/cloud quotas | Auto-deploy + live HTTP E2E smoke on `staging` vs manual merge + manual dispatch on `main`; zero-cloud-key draft CLI with physical draft-table isolation & no-delete boundaries; edge `?query` canonicalization + `404` anti-penetration cache, single-read content-addressed media + `ETag 304`, zero-DB-write bounded login rate limiting, external environment axiom audits, and Sentry flood circuit breaker |
+| [`project-architecture-harness`](./skills/project-architecture-harness/SKILL.md) | Bootstrapping a 0-to-1 project, retrofitting a legacy repo, drafting `AGENTS.md`, adding backend safety guards, or running parallel agents | Single-source `AGENTS.md` (`<= 200` lines) + Naming Traps; zero-vendor-lock-in acyclic DAG layering; cross-platform 100% Design Token enforcement; **Greenfield caps + Brownfield JSON baseline ratchets (monotonically non-increasing debt)**; anti-reward-hacking guard; 6 production static safety guards (log PII, `--dry-run` default on destructive commands, append-only migrations, schema/contract drift, new-endpoint auth tests, bounded batches/retries); dual-track & `git worktree` isolation + GitHub-first traceability |
+| [`tdd-and-redteam-verification`](./skills/tdd-and-redteam-verification/SKILL.md) | Building core features, fixing subtle bugs, running `grill yourself` self-audits, or pre-push diff reviews | Breaks the same-author synthetic-mock blind spot behind "100% coverage green builds that still fail in production": **(1) Golden Corpus replay + `requires/ensures` property-based fuzzing, (2) DB/storage Resource-Call Spy invariants, (3) Deterministic clock + bounded-memory + adversarial matrices, (4) Cross-CLI read-only diff review**; plus **Anti-Hollow Test suite** (AST zero-assertion blocker, issue-linked Incident Invariant Anchors, Mutation Testing) and brownfield `diff-100` coverage ratchets |
+| [`release-and-quota-shields`](./skills/release-and-quota-shields/SKILL.md) | Wiring staged CI/CD, adding Sentry, building safe authoring CLIs for non-engineers, or hardening serverless/cloud & private-repo CI quotas | Auto-deploy + live HTTP E2E smoke on `staging` vs manual merge + manual dispatch on `main`; **private-repo self-hosted CI billing guard & internal Git mirror PR checkout axiom**; zero-cloud-key draft CLI with physical draft-table isolation & no-delete boundaries; edge `?query` canonicalization + `404` anti-penetration cache, single-read content-addressed media + `ETag 304`, zero-DB-write bounded login rate limiting, external environment axiom audits, and Sentry flood circuit breaker |
+| [`ai-eval-gate`](./skills/ai-eval-gate/SKILL.md) | Building or iterating on prompts, RAG retrieval, agent tool calling, AI routing, or CI evaluation gates | Prevents silent prompt/model regressions that unit tests miss: **zero-cost deterministic Mock offline eval suite + `baseline.json` regression gate in CI** (decoupling live LLM spot-checks to manual/scheduled runs); 5 core eval dimensions (refusal/policy safety, `No-Fabrication`, strict schema/tool contracts, PII scrubbing, shared cross-stack contracts); allowlist subprocess credential isolation across providers (500-trial property fuzzer); defensive Token cost parsing and graceful config decryption fallback |
 
 ---
 
@@ -64,6 +65,17 @@ npx skills add dishangyijiao/agent-project-practices
 ```bash
 bash install.sh --project /path/to/your-project
 ```
+
+---
+
+## 30-Second Quick Try & Greenfield vs. Brownfield Adoption
+
+After installing, trigger any skill naturally in your AI coding CLI:
+
+- **Greenfield bootstrap**: "Use `project-architecture-harness` to scaffold a clean monorepo with `AGENTS.md` and automated architecture guard tests."
+- **Brownfield retrofit**: "This is a legacy repo—apply `project-architecture-harness` ratchet mode to freeze current debt baselines and enforce `diff-100` coverage + anti-suppression guards on new changes."
+- **Pre-push red-team check**: "Run `tdd-and-redteam-verification` to `grill yourself` on this diff, add property-based contract tests, and review with `review-diff.sh`."
+- **AI feature regression gate**: "Use `ai-eval-gate` to build a zero-network deterministic mock eval suite and `baseline.json` CI gate for our assistant endpoints."
 
 ---
 

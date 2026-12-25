@@ -15,7 +15,7 @@ description: 双环境受控发布流、非技术角色草稿物理隔离投喂�
 | **Staging** | `staging` | **独立预发数据库**（与生产物理隔离）；大型只读静态资源桶可按需只读共享以节省容量 | PR 合入 `staging` **自动执行**：门禁检查 → 预发库迁移 → 部署预发服务 → **真实 HTTP 线上 E2E 冒烟检查** |
 | **Production** | `main` | 生产数据库与生产存储（部署前校验目标配置名称防串环境） | Staging 验收满意 → **人工合并** `staging → main` PR → **人工手动触发** `workflow_dispatch` 生产部署 → 线上健康检查与冒烟 |
 
-详细发布规程与回滚预案见 [受控发布与草稿隔离投喂](references/staged-release-and-draft-cli.md)（约 `1,400 tokens`）。
+详细发布规程、私仓 CI 防计费守卫与回滚预案见 [受控发布与草稿隔离投喂](references/staged-release-and-draft-cli.md)（约 `1,800 tokens`）。
 
 ## 2. 非技术协作者的「零云密钥 CLI + 草稿物理表隔离」范式
 
