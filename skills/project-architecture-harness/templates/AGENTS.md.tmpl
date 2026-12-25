@@ -6,10 +6,10 @@
 
 - **产品定位**：<一句话说明核心用户与核心业务闭环>
 - **技术栈**：<前端框架> + <后端框架> + <共享内核> + <数据库 / 对象存储>
-- **按需阅读（渐进披露）**：
-  - 架构与权限隔离：[docs/architecture.md](./docs/architecture.md)
-  - 双环境发布与回滚：[docs/cicd.md](./docs/cicd.md)
-  - 中文文案与术语表：[docs/writing-style.md](./docs/writing-style.md)
+- **按需阅读（渐进披露；长文档先按标题 `rg` 检索，勿整篇读入）**：
+  - 架构与权限隔离（`~2,000 tokens`）：[docs/architecture.md](./docs/architecture.md)
+  - 双环境发布与外部公理台账（`~1,500 tokens`）：[docs/cicd.md](./docs/cicd.md)
+  - 中文文案与术语表（`~1,000 tokens`）：[docs/writing-style.md](./docs/writing-style.md)
 
 ## 2. 协作轨道与环境发布流
 
@@ -28,7 +28,7 @@
 
 ## 4. 正式工程铁律与安全红线
 
-1. **TDD 与覆盖率门禁**：遵循 `Red → Green → Adversarial`，覆盖率硬门禁 100%（存量改造使用改动行 `diff-100` 棘轮）；关键边界配套真实语料回放、底层调用计数探针与对抗矩阵测试。
+1. **TDD、契约不变量与反作弊铁律**：遵循 `Red → Green → Adversarial`，覆盖率硬门禁 100%（存量改造使用改动行 `diff-100` 棘轮）。**严禁通过弱化断言、放宽前置校验或添加 `@ts-ignore` / `c8 ignore` / `test.skip` 凑绿灯**；纯规则模块配套 `requires / ensures` 随机属性测试。
 2. **100% Design Token 与模块内聚**：除 `tokens.css` 外严禁裸 Hex 颜色与非 `1px/1.5px` 裸像素；业务/UI 文件目标 `<= 250` 行、硬上限 `300` 行；类型检查 `0` 报错。
 3. **租户隔离与数据完整性**：多租户查询显式绑定隔离键；禁存未脱敏个人隐私；关键快照更新采用 `expectedRevision` 乐观锁 + `payload_sha256` 读回校验（fail-closed）。
 
@@ -39,7 +39,7 @@
 | 业务日时区 | 服务端跑在 UTC，涉及「今日」统计统一调 `businessToday(now)`，禁调裸 UTC 日期截断 |
 | `UI Token` vs `Auth Token` | 视觉 Token 仅存于 `frontend/ui/tokens.css`；鉴权会话位于 `backend/domains/auth/` |
 
-## 6. 提交前门禁命令
+## 6. 提交前门禁命令（单步快检不替代最终无缓存全量裁决）
 
 ```bash
 pnpm install --frozen-lockfile
