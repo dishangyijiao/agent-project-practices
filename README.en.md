@@ -4,7 +4,7 @@
 
 Field-tested **software engineering best-practice skills (`SKILL.md`)** distilled from real production full-stack projects built with AI coding agents. Designed to turn fragile verbal rules—architecture boundaries, test truthfulness beyond 100% line coverage, staged release safety, and zero-cost anti-abuse shields—into progressive, mechanically enforced agent workflows.
 
-Works out of the box across mainstream international and Chinese AI coding CLIs: **Doubao (`doubao`), Kimi (`kimi`), Qwen (`qwen`), Trae (`trae`), Claude Code (`claude`), OpenAI Codex (`codex`), Antigravity / Gemini (`agy`), and Cursor (`cursor`)**.
+Works out of the box with **Doubao (`doubao`), Kimi (`kimi`), Qwen (`qwen`), Trae (`trae`), Claude Code (`claude`), Codex (`codex`), Antigravity / Gemini (`agy`), and Cursor (`cursor`)**.
 
 ---
 

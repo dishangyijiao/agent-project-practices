@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Symlink skills from this repository into ~/.agents/skills (canonical source)
-# and fan out relative symlinks to every installed global/domestic AI coding CLI.
+# and fan out relative symlinks to installed AI coding CLIs (claude, codex, agy, cursor, doubao, kimi, qwen, trae).
 set -euo pipefail
 
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"

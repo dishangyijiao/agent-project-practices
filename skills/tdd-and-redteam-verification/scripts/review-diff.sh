@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Cross-CLI local read-only adversarial diff review wrapper.
-# Supports domestic & international AI CLIs: doubao | kimi | qwen | codex | claude
+# Supported reviewer CLIs: doubao | kimi | qwen | codex | claude
 set -euo pipefail
 
 usage() {
