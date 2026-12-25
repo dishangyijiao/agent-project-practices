@@ -6,9 +6,10 @@
 
 面向 **人 + AI 编码 Agent（`doubao`、`kimi`、`qwen`、`trae`、`claude`、`codex`、`agy`、`cursor`）** 的软件工程实战最佳实践技能包：
 
-- `skills/project-architecture-harness/`：项目架构分层、零厂商锁定、100% Design Token、双轨隔离与防熵增机械护栏。
-- `skills/tdd-and-redteam-verification/`：TDD 与超越 100% 覆盖率假象的四层红队验真体系 + 跨 CLI（`doubao`、`kimi`、`qwen`、`codex`、`claude`）本地只读 Diff 评审脚本。
-- `skills/release-and-quota-shields/`：Staging/Production 受控双环境发布、非技术角色草稿物理表隔离投喂、可观测性与零账单防盗刷护盾。
+- `skills/project-architecture-harness/`：项目架构分层、存量棘轮治理、后端静态安全守卫、跨端 100% Design Token、`git worktree` 并行隔离与防熵增护栏。
+- `skills/tdd-and-redteam-verification/`：TDD 与超越 100% 覆盖率假象的四层红队验真、防注水三件套（空壳拦截/事故锚点/变异测试）+ 跨 CLI（`doubao`、`kimi`、`qwen`、`codex`、`claude`）本地只读 Diff 评审脚本。
+- `skills/release-and-quota-shields/`：Staging/Production 受控双环境发布、私仓自托管 CI 防计费守卫、非技术角色草稿物理表隔离投喂、可观测性与零账单防盗刷护盾。
+- `skills/ai-eval-gate/`：AI / 大模型应用功能的确定性离线评测门禁（`--mock --gate`）、基线防退化、多厂商子进程凭据最小权限隔离与防御性 Token 计费契约。
 - `install.sh`：将 `skills/*` 安装或软链至 `~/.agents/skills/`，并自动同步软链至本机已安装的 CLI（`claude`、`codex`、`agy`/`gemini`、`cursor`、`doubao`、`kimi`、`qwen`、`trae`）。
 
 ## 2. 铁律与红线

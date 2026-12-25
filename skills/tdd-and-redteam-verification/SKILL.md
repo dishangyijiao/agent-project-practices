@@ -17,7 +17,7 @@ description: TDD 开发纪律与超越 100% 行覆盖率假象的四层红队验
 
 ## 2. 标准执行流程与反作弊铁律（`Red → Green → Adversarial`）
 
-- **反削弱契约铁律（Anti-Reward-Hacking）**：**严禁通过删改测试断言、缩小后置保证（`ensures`）、随意加严前置条件（`requires`）、添加 `@ts-ignore` / `c8 ignore` / `test.skip` 或扩大白名单来换取测试通过**。若某条不变量确实无法满足，必须停下来明确汇报卡在哪个边界目标及原因。
+- **反削弱与防注水铁律（Anti-Reward-Hacking & Anti-Hollow Tests）**：**严禁通过删改测试断言、写无断言空壳测试、缩小后置保证（`ensures`）、随意加严前置条件（`requires`）、添加 `@ts-ignore` / `# pragma: no cover` / `c8 ignore` / `test.skip` 或扩大白名单来换取测试通过**。若某条不变量确实无法满足，必须停下来明确汇报卡在哪个边界目标及原因。
 - **快检与最终裁决分离**：迭代修改时只跑目标单测文件保持秒级反馈；但单文件快测不具备放行效力，宣称完成前必须跑通全量无缓存门禁（`exit 0`）。
 
 1. **Red（先写会失败的测试）**：先写能够精确暴露缺失行为或缺陷根因的自动化测试，运行并亲眼确认其因预期原因失败（防止写出永远通过的空壳测试）。
@@ -26,7 +26,7 @@ description: TDD 开发纪律与超越 100% 行覆盖率假象的四层红队验
 
 ## 3. 四层正交验真清单（按改动类型必选）
 
-详细测试模式与断言范式见 [四层验真手册](references/four-layer-verification.md)（约 `2,200 tokens`，长章节可按标题检索）：
+详细测试模式、防注水门禁与断言范式见 [四层验真手册](references/four-layer-verification.md)（约 `2,700 tokens`，长章节可按标题检索）：
 
 1. **第一层：真实样本黄金语料回放 + 纯逻辑 `requires / ensures` 随机属性测试**
    - 适用：解析器、编译器、调度/选题算法、状态机、数据迁移、跨模块快照读写。
@@ -42,8 +42,9 @@ description: TDD 开发纪律与超越 100% 行覆盖率假象的四层红队验
      - **伪造头与受害者隔离测试**：轮换伪造 `X-Forwarded-For` 不可绕过限流；攻击者 IP 被封禁同一秒，真实用户从正常 IP 登录同一账号必须 `200` 成功；
      - **路径与载荷边界**：拦截 `../` 与软链接越界、SVG 存储型 XSS、超长请求体/超长密码 CPU 炸弹、并发 CAS `409` 与 `payload_sha256` 篡改 fail-closed；
      - **真 HTTP 子进程黑盒测试**：涉及 CLI 时，启动真实本地 HTTP 服务并用子进程执行 CLI 全链路命令（注意用异步 `execFile` 避免阻塞父进程事件循环死锁）。
-4. **第四层：跨模型异构只读红队评审（Cross-CLI Diff Review）**
+4. **第四层：跨模型异构只读红队评审（Cross-CLI Diff Review）与进阶防退化**
    - 推送分支前，调用与当前写代码不同的第二套 AI CLI（支持 `doubao`、`kimi`、`qwen`、`codex`、`claude`）或独立只读 Subagent 审查增量 `git diff`：
      ```bash
      bash ~/.agents/skills/tdd-and-redteam-verification/scripts/review-diff.sh --reviewer doubao
      ```
+   - **测试防注水三件套**：用 AST 守卫拦截零断言空壳测试；每次修完线上事故锁定一条带 Issue 编号的**不变量锚点（Invariant Anchor）**防止后续重构回退；对资金、计费、权限等高风险模块定期运行**变异测试（Mutation Testing）**检验测试集真伪。

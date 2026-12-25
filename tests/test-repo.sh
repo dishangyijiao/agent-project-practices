@@ -75,7 +75,14 @@ for target in re.findall(r"\[[^\]]+\]\(([^)#]+)\)", text):
         sys.exit(1)
 PY
 done
-(( SKILL_COUNT >= 3 )) || fail "expected at least 3 skills, found $SKILL_COUNT"
+(( SKILL_COUNT >= 4 )) || fail "expected at least 4 skills, found $SKILL_COUNT"
+
+# Validate JSON templates parse cleanly
+python3 - <<'PY'
+import json, pathlib
+for p in pathlib.Path("skills").rglob("*.json.tmpl"):
+    json.loads(p.read_text(encoding="utf-8"))
+PY
 
 echo "==> [5/6] Checking shell script syntax & black-box testing install.sh across 8 CLIs..."
 bash -n install.sh
@@ -112,7 +119,7 @@ for cli_skills in \
   "$FAKE_HOME/.qwen/skills" \
   "$FAKE_HOME/.trae/skills" \
   "$FAKE_HOME/.doubao/skills"; do
-  for s in project-architecture-harness tdd-and-redteam-verification release-and-quota-shields; do
+  for s in project-architecture-harness tdd-and-redteam-verification release-and-quota-shields ai-eval-gate; do
     [[ -f "$cli_skills/$s/SKILL.md" ]] || fail "symlink broken or missing: $cli_skills/$s/SKILL.md"
   done
 done

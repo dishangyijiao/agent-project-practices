@@ -1,0 +1,17 @@
+{
+  "schema_version": "ai-eval-baseline@1",
+  "suite": "acme-app-offline-eval",
+  "mode": "deterministic-mock",
+  "min_cases": 30,
+  "metrics": {
+    "schema_valid_rate": 1.0,
+    "pii_scrub_rate": 1.0,
+    "no_fabrication_rate": 1.0,
+    "refusal_accuracy": 0.95,
+    "tool_selection_accuracy": 0.95
+  },
+  "policy": {
+    "allow_threshold_decrease_in_feature_pr": false,
+    "require_zero_network_calls_in_ci": true
+  }
+}

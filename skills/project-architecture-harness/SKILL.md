@@ -32,21 +32,23 @@ description: 软件项目开局架构设计与存量项目重构护栏。当需�
   - `backend/routes/`：薄 HTTP 路由编排（鉴权、同源校验、`Cache-Control: private, no-store`），**严禁写裸 SQL / ORM 查询或重业务逻辑**。
   - `backend/domains/`：纵向业务域服务，通过依赖注入接收 `db`、`storage`、`now` 时钟，**100% 可离线单测**。
   - `backend/adapters/` & `entrypoints/`：屏蔽具体数据库、对象存储、边缘缓存与云运行时差异（运行时入口文件硬上限 `< 200` 行）。
-- 详细分层细则与高频陷阱示例见 [分层与内聚细则](references/layering-and-cohesion.md)（约 `1,200 tokens`）。
+- 详细分层细则、存量棘轮与后端静态安全守卫见 [分层与内聚细则](references/layering-and-cohesion.md)（约 `1,900 tokens`）。
 
-### 2.3 UI 100% Design Token 硬门禁
+### 2.3 UI 100% Design Token 硬门禁（跨 Web / 移动端）
 
-- 所有颜色、字号、间距、圆角、阴影集中定义在 `tokens.css`（或平台等价 Token 文件）。
-- 除 `tokens.css` 外，业务组件与样式文件中**严禁硬编码裸 Hex 颜色（`#xxx`）、裸 `rgb()` 或非 `1px/1.5px` 细线的随意裸像素尺寸**。
+- 所有颜色、字号、间距、圆角、阴影集中定义在统一 Token 文件（Web `tokens.css`、Apple SwiftUI `DesignTokens.swift`、Android Compose `DesignTokens.kt` 等）。
+- 除 Token 定义文件外，业务组件与样式文件中**严禁硬编码裸 Hex 颜色（`#xxx`）、裸 `rgb()` 或非 `1px/1.5px` 细线的随意裸像素/字号尺寸**。
 
-### 2.4 模块内聚与文件体积上限
+### 2.4 模块内聚、存量项目棘轮（Ratchet）与静态安全守卫
 
-- 业务与 UI 单文件目标 **`<= 250` 行**、硬上限 **`<= 300` 行**；超长历史巨石文件在重构完成前设置「行数只减不增」棘轮，新功能拆入独立纯组件或子模块。
+- **新项目（Greenfield）**：业务与 UI 单文件目标 **`<= 250` 行**、硬上限 **`<= 300` 行**，全仓执行零债务与 `100%` 覆盖率门禁。
+- **存量老项目（Brownfield Ratchet）**：将既有历史债务（超长巨石文件、历史 `# pragma: no cover`、视图层直调 ORM）冻结为版本化 JSON 基线文件——**只允许减少、绝不允许新增**，同时对本次改动行强制执行 `Diff 100%` 覆盖率棘轮。
+- **后端生产级静态安全守卫**：接入日志 PII 静态扫描、危险运维命令默认 `--dry-run`、迁移只追加禁改历史、前后端共享契约防漂移、新增接口必配鉴权测试与批处理/重试上限检查（详见 [分层与内聚细则](references/layering-and-cohesion.md)）。
 
 ### 2.5 双轨隔离与仓内零过程文件
 
 - 区分快速探索与严肃主干、区分确定性代码与概率性 Prompt 调优；仓库内不留一次性计划文档、临时诊断 workflow 或废弃迁移脚本。
-- 详细分支与清理规程见 [双轨协作与工作区卫生](references/dual-track-and-hygiene.md)（约 `1,300 tokens`）。
+- 详细分支、`git worktree` 多代理隔离与清理规程见 [双轨协作与工作区卫生](references/dual-track-and-hygiene.md)（约 `1,600 tokens`）。
 
 ### 2.6 把规则写进自动化架构守卫测试
 
