@@ -1,0 +1,49 @@
+# <项目名称> Agent 协作规范
+
+本文件为仓库唯一 Agent 总纲（`CLAUDE.md` 仅写 `@AGENTS.md` 引用，由 CI 强制限制本文件 `<= 200` 行）；详细设计见对应链接文档。
+
+## 1. 项目概览与文档路由
+
+- **产品定位**：<一句话说明核心用户与核心业务闭环>
+- **技术栈**：<前端框架> + <后端框架> + <共享内核> + <数据库 / 对象存储>
+- **按需阅读（渐进披露）**：
+  - 架构与权限隔离：[docs/architecture.md](./docs/architecture.md)
+  - 双环境发布与回滚：[docs/cicd.md](./docs/cicd.md)
+  - 中文文案与术语表：[docs/writing-style.md](./docs/writing-style.md)
+
+## 2. 协作轨道与环境发布流
+
+- **原型探索轨（`demo/*`）**：从 `origin/main` 切出，允许本地 Mock 快速验证交互；严禁改部署配置、数据库迁移或执行任何远端操作；仅推送 `demo/*` 分支交接，不直接向主干提 PR。
+- **正式工程轨（`feat/*` / `fix/*`）**：从最新 `origin/staging` 切出，通过全量门禁后提 PR 合入 `staging`（自动迁移部署预发 + 线上 E2E 冒烟）；验收通过后**手动合并** `staging → main` 并**手动触发**生产发布（严禁 `push main` 自动发生产）。
+
+## 3. 目录边界与单向依赖（DAG）
+
+| 目录 | 职责 | 红线 |
+| --- | --- | --- |
+| `shared/` | 纯业务规则、校验、协议与目录常量 | 零 DOM/IO、零前后端框架与云 SDK；禁反向依赖 |
+| `frontend/` | Web / 客户端视图与状态 | 100% Design Token；中文界面零未翻译英文泄露 |
+| `backend/routes/` | 薄 HTTP 路由编排 | 零裸 SQL/ORM；强制服务端鉴权与 `private, no-store` |
+| `backend/domains/` | 纵向纯业务域服务 | 依赖注入 `db`/`storage`/`now`，100% 可离线单测 |
+| `backend/adapters/` | 数据库、存储、缓存与云入口适配 | 屏蔽厂商差异，运行时入口 `< 200` 行 |
+
+## 4. 正式工程铁律与安全红线
+
+1. **TDD 与覆盖率门禁**：遵循 `Red → Green → Adversarial`，覆盖率硬门禁 100%（存量改造使用改动行 `diff-100` 棘轮）；关键边界配套真实语料回放、底层调用计数探针与对抗矩阵测试。
+2. **100% Design Token 与模块内聚**：除 `tokens.css` 外严禁裸 Hex 颜色与非 `1px/1.5px` 裸像素；业务/UI 文件目标 `<= 250` 行、硬上限 `300` 行；类型检查 `0` 报错。
+3. **租户隔离与数据完整性**：多租户查询显式绑定隔离键；禁存未脱敏个人隐私；关键快照更新采用 `expectedRevision` 乐观锁 + `payload_sha256` 读回校验（fail-closed）。
+
+## 5. 命名与常见陷阱（Naming Traps）
+
+| 陷阱项 | 规则与防呆约定 |
+| --- | --- |
+| 业务日时区 | 服务端跑在 UTC，涉及「今日」统计统一调 `businessToday(now)`，禁调裸 UTC 日期截断 |
+| `UI Token` vs `Auth Token` | 视觉 Token 仅存于 `frontend/ui/tokens.css`；鉴权会话位于 `backend/domains/auth/` |
+
+## 6. 提交前门禁命令
+
+```bash
+pnpm install --frozen-lockfile
+pnpm run typecheck
+pnpm run test:coverage
+pnpm run build
+```

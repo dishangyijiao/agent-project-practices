@@ -1,0 +1,70 @@
+/**
+ * 架构与防熵增机械守卫测试模板（Node `node:test` 版，零外部测试框架依赖）。
+ * 拷入项目 `tests/architecture-guards.test.mjs` 并按实际目录微调常量即可在本地与 CI 硬拦截越界代码。
+ */
+import assert from "node:assert/strict";
+import fs from "node:fs";
+import path from "node:path";
+import test from "node:test";
+
+const ROOT = process.cwd();
+const MAX_AGENTS_MD_LINES = 200;
+const MAX_MODULE_LINES = 300;
+const MAX_ENTRYPOINT_LINES = 200;
+
+function walkFiles(dir, exts) {
+  if (!fs.existsSync(dir)) return [];
+  const out = [];
+  for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
+    const full = path.join(dir, entry.name);
+    if (entry.isDirectory()) {
+      if (entry.name === "node_modules" || entry.name === "dist") continue;
+      out.push(...walkFiles(full, exts));
+    } else if (exts.some((ext) => entry.name.endsWith(ext))) {
+      out.push(full);
+    }
+  }
+  return out;
+}
+
+test("architecture guard: AGENTS.md stays <= 200 lines and single-sourced", () => {
+  const agentsPath = path.join(ROOT, "AGENTS.md");
+  assert.ok(fs.existsSync(agentsPath), "AGENTS.md must exist at repository root");
+  const lines = fs.readFileSync(agentsPath, "utf8").split("\n").length;
+  assert.ok(lines <= MAX_AGENTS_MD_LINES, `AGENTS.md has ${lines} lines (max ${MAX_AGENTS_MD_LINES})`);
+
+  const claudePath = path.join(ROOT, "CLAUDE.md");
+  if (fs.existsSync(claudePath)) {
+    assert.equal(fs.readFileSync(claudePath, "utf8").trim(), "@AGENTS.md", "CLAUDE.md must only reference @AGENTS.md");
+  }
+});
+
+test("architecture guard: strict acyclic dependency DAG (shared <- frontend, shared <- backend)", () => {
+  for (const file of walkFiles(path.join(ROOT, "shared"), [".js", ".mjs", ".ts", ".tsx"])) {
+    const src = fs.readFileSync(file, "utf8");
+    assert.doesNotMatch(src, /from\s+["'][^"']*(frontend|backend)\//, `shared module must not import frontend/backend: ${file}`);
+    assert.doesNotMatch(src, /from\s+["'](react|hono|cloudflare:)/, `shared module must stay runtime-free: ${file}`);
+  }
+  for (const file of walkFiles(path.join(ROOT, "frontend"), [".js", ".mjs", ".ts", ".tsx"])) {
+    const src = fs.readFileSync(file, "utf8");
+    assert.doesNotMatch(src, /from\s+["'][^"']*backend\//, `frontend module must not import backend: ${file}`);
+  }
+});
+
+test("architecture guard: frontend uses 100% design tokens (zero raw hex colors outside tokens.css)", () => {
+  for (const file of walkFiles(path.join(ROOT, "frontend"), [".css", ".ts", ".tsx", ".jsx"])) {
+    if (file.endsWith("tokens.css")) continue;
+    const src = fs.readFileSync(file, "utf8");
+    assert.doesNotMatch(src, /#[0-9a-fA-F]{3,8}\b/, `Raw hex color forbidden outside tokens.css: ${file}`);
+  }
+});
+
+test("architecture guard: modules stay cohesive within line limits", () => {
+  for (const dir of ["shared", "frontend", "backend"]) {
+    for (const file of walkFiles(path.join(ROOT, dir), [".js", ".mjs", ".ts", ".tsx"])) {
+      const lines = fs.readFileSync(file, "utf8").split("\n").length;
+      const cap = file.includes(`${path.sep}entrypoints${path.sep}`) ? MAX_ENTRYPOINT_LINES : MAX_MODULE_LINES;
+      assert.ok(lines <= cap, `${path.relative(ROOT, file)} has ${lines} lines (max ${cap})`);
+    }
+  }
+});
